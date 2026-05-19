@@ -31,6 +31,7 @@
                     <w:bar w:val="nil" />
                 </w:pBdr>
                 <w:tabs>
+                    <w:tab w:val="left" w:pos="2800" />
                     <w:tab w:val="left" w:pos="5600" />
                 </w:tabs>
                 <w:spacing w:after="120"/>

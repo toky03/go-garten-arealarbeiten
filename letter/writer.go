@@ -27,7 +27,7 @@ var (
 	}
 )
 
-func WriteLetter(member model.Member, content model.TranslatedDocumentContent) error {
+func WriteLetter(member model.Member, content model.Translations) error {
 
 	letter := docx.New().UseTemplate("default", DefaultTemplateFilesList, os.DirFS(".")).WithA4Page()
 
@@ -38,22 +38,22 @@ func WriteLetter(member model.Member, content model.TranslatedDocumentContent) e
 	if err != nil {
 		panic(err)
 	}
-	r.Children[0].(*docx.Drawing).Inline.Size(r.Children[0].(*docx.Drawing).Inline.Extent.CX*2/5, r.Children[0].(*docx.Drawing).Inline.Extent.CY*2/5)
+	r.Children[0].(*docx.Drawing).Inline.Size(r.Children[0].(*docx.Drawing).Inline.Extent.CX*3/5, r.Children[0].(*docx.Drawing).Inline.Extent.CY*3/5)
 
 	// set Name and parzelle on same paragraph as image
 	sender.AddTab()
-	sender.AddText(content.Parzelle + " " + member.Parzelle)
+	sender.AddText("Parzelle " + member.Parzelle)
 
 	nameHeader := letter.AddParagraph()
-	nameHeader.AddTab()
+	nameHeader.AddTab().AddTab()
 	nameHeader.AddText(member.Name)
 
 	adresseHeader := letter.AddParagraph()
-	adresseHeader.AddTab()
+	adresseHeader.AddTab().AddTab()
 	adresseHeader.AddText(member.Adresse)
 
 	ortHeader := letter.AddParagraph()
-	ortHeader.AddTab()
+	ortHeader.AddTab().AddTab()
 	ortHeader.AddText(member.Ort)
 
 	letter.AddParagraph()
@@ -63,11 +63,11 @@ func WriteLetter(member model.Member, content model.TranslatedDocumentContent) e
 
 	date := letter.AddParagraph()
 
-	date.AddTab()
+	date.AddTab().AddTab()
 
 	now := time.Now()
 
-	dateFormatted := fmt.Sprintf("%s, %02d.%02d.%04d", content.SenderCity, now.Day(), now.Month(), now.Year())
+	dateFormatted := fmt.Sprintf("%s, %02d.%02d.%04d", "Brügg", now.Day(), now.Month(), now.Year())
 
 	date.AddText(dateFormatted)
 
@@ -75,43 +75,47 @@ func WriteLetter(member model.Member, content model.TranslatedDocumentContent) e
 
 	title := letter.AddParagraph()
 
-	title.AddText(fmt.Sprintf("%s / %s %s", content.Title, content.Parzelle, member.Parzelle)).Bold()
+	title.AddText(content.Aufgebot).Bold().Underline("single").Font("Arial Bold", "", "cs").Size("48")
 
 	welcome := letter.AddParagraph()
 
-	welcome.AddText(fmt.Sprintf("%s %s", content.Greetings, content.Anschrift))
+	welcome.AddText(content.Title).Bold().Font("Arial Bold", "", "cs").Size("36")
 
-	firstParagraph := letter.AddParagraph()
+	am := letter.AddParagraph()
 
-	firstParagraph.AddText(content.Paragraph)
+	am.AddText(content.DateInit).Font("Arial Bold", "", "cs").Size("36").AddTab()
+	am.AddText(content.Date).Size("36").Underline("single").Font("Arial Bold", "", "cs")
 
-	if content.SecondParagraph != "" {
-		secondParagraph := letter.AddParagraph()
+	um := letter.AddParagraph()
 
-		secondParagraph.AddText(content.SecondParagraph)
-	}
+	um.AddText(content.TimeInit).Size("36").Font("Arial Bold", "", "cs").AddTab()
+	um.AddText(content.Time).Size("36").Underline("single").Font("Arial Bold", "", "cs")
 
-	bestWishes := letter.AddParagraph()
+	wo := letter.AddParagraph()
 
-	bestWishes.AddText(content.Wishes)
+	wo.AddText(content.WhereInit).Font("Arial Bold", "", "cs").Size("36").AddTab()
+	wo.AddText(content.Where).Size("36").Underline("single").Font("Arial Bold", "", "cs")
+	letter.AddParagraph()
+
+	german := letter.AddParagraph()
+	german.AddText(content.Excuses).Font("Arial Bold", "", "cs")
+
+	letter.AddParagraph()
+
+	letter.AddParagraph()
+	letter.AddParagraph()
+
+	letter.AddParagraph()
 
 	regards := letter.AddParagraph()
 
-	regards.AddText(content.InNameOf)
+	regards.AddTab().AddTab()
 
-	letter.AddParagraph()
-	letter.AddParagraph()
+	regards.AddText(content.Comitee)
 
-	letter.AddParagraph()
+	//reason := strings.Join(content.Gruende, "_")
 
-	senderName := letter.AddParagraph()
-	senderName.AddText(content.Sender)
-	senderFunction := letter.AddParagraph()
-	senderFunction.AddText(content.SenderFunction)
-
-	reason := strings.Join(content.Gruende, "_")
-
-	letterName := fmt.Sprintf("%03s_%s_%s", member.Parzelle, strings.ReplaceAll(strings.ReplaceAll(member.Name, " ", "_"), "/", ""), reason)
+	letterName := fmt.Sprintf("%03s_%s", member.Parzelle, strings.ReplaceAll(strings.ReplaceAll(member.Name, " ", "_"), "/", ""))
 
 	file, err := os.Create(fmt.Sprintf("output/%s.docx", letterName))
 

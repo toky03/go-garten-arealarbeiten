@@ -45,22 +45,14 @@ type Properties struct {
 }
 
 type Translations struct {
-	TitleAufforderung          string `yaml:"title_aufforderung"`
-	TitleLetzteAufforderung    string `yaml:"title_letzte_aufforderung"`
-	TitleKuendigung            string `yaml:"title_kuendigung"`
-	Parzelle                   string `yaml:"parzelle"`
-	ParagraphUnkraut           string `yaml:"paragraph_unkraut"`
-	ParagraphUnordnung         string `yaml:"paragraph_unordnung"`
-	ParagraphUnkrautAnpflanzen string `yaml:"paragraph_unkraut_anpflanzen"`
-	ParagraphUnkrautUnordnung  string `yaml:"paragraph_unkraut_unordnung"`
-	ParagraphAnpflanzen        string `yaml:"paragraph_anpflanzen"`
-	SecondParagraph            string `yaml:"second_paragraph"`
-	Wuensche                   string `yaml:"wuensche"`
-	Gruesse                    string `yaml:"gruesse"`
-	SekretaerFunction          string `yaml:"sekretaer_function"`
-	AnredePlural               string `yaml:"anrede_p"`
-	AnredeSingular             string `yaml:"anrede_s"`
-	Herr                       string `yaml:"herr"`
-	Frau                       string `yaml:"frau"`
-	DamenUndHerren             string `yaml:"damen_und_herren"`
+	Aufgebot  string `yaml:"aufgebot"`
+	Title     string `yaml:"title"`
+	DateInit  string `yaml:"date_init"`
+	Date      string `yaml:"date"`
+	TimeInit  string `yaml:"time_init"`
+	Time      string `yaml:"time"`
+	WhereInit string `yaml:"where_init"`
+	Where     string `yaml:"where"`
+	Excuses   string `yaml:"excuses"`
+	Comitee   string `yaml:"comitee"`
 }

@@ -1,64 +1,53 @@
 package config
 
 import (
-	"encoding/csv"
-	"log"
 	"os"
+	"strings"
 
+	"github.com/xuri/excelize/v2"
 	"gopkg.in/yaml.v3"
 	"toky.ch/model"
 )
 
 func ReadRenter() ([]model.Renter, error) {
-
-	file, err := os.Open("data/renter.csv")
-
+	excel, err := excelize.OpenFile(configurationWorkbookPath)
 	if err != nil {
 		return []model.Renter{}, err
 	}
 
-	defer file.Close()
+	defer func() {
+		_ = excel.Close()
+	}()
 
-	csvReader := csv.NewReader(file)
-
-	records, err := csvReader.ReadAll()
-
+	records, err := excel.GetRows("renter")
 	if err != nil {
-		log.Fatalf(err.Error())
 		return []model.Renter{}, err
+	}
+
+	headerIndex := map[string]int{}
+	if len(records) > 0 {
+		headerIndex = mapHeaders(records[0])
 	}
 
 	renter := make([]model.Renter, 0)
 
 	for i, record := range records {
-
 		// skip first row as it is header row
 		if i == 0 {
 			continue
 		}
-		var lastReason string
-		var lastReminder string
 
-		kuendigung := false
-
-		if len(record) >= 7 {
-			kuendigung = record[6] == "1"
+		parzelle := valueAt(record, headerIndex, "parzelle", 0)
+		if strings.TrimSpace(parzelle) == "" {
+			continue
 		}
 
-		if len(record) >= 8 {
-			lastReason = record[7]
-		}
+		kuendigung := parseSpreadsheetBool(valueAt(record, headerIndex, "kuendigung", 6))
+		lastReason := valueAt(record, headerIndex, "letzter_grund", 7)
+		lastReminder := valueAt(record, headerIndex, "letzte_mahnung", 8)
 
-		if len(record) >= 9 {
-			lastReminder = record[8]
-		}
 		renter = append(renter, model.Renter{
-			Parzelle:      record[0],
-			Unkraut:       record[1] == "1",
-			Unordnung:     record[2] == "1",
-			Anpflanzen:    record[3] == "1",
-			Strauch:       record[4] == "1",
-			Weg:           record[5] == "1",
+			Parzelle:      parzelle,
 			Kuendigung:    kuendigung,
 			LetzterGrund:  lastReason,
 			LetzteMahnung: lastReminder,

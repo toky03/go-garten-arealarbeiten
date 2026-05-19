@@ -8,7 +8,7 @@ import (
 )
 
 func ReadMembers() (map[string]model.Member, error) {
-	excel, err := excelize.OpenFile("data/mitgliederliste.xlsx")
+	excel, err := excelize.OpenFile("data/Mitgliederliste Aktuell.xlsx")
 
 	members := make(map[string]model.Member, 0)
 
